@@ -42,6 +42,7 @@ build/
 application*.yml
 application*.yaml
 application*.properties
+bootstrap*.yml
 
 ### 允许提交脱敏的配置示例 ###
 !application*.example.yml

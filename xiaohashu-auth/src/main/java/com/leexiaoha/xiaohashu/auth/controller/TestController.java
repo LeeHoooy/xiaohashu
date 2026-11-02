@@ -1,42 +1,38 @@
 package com.leexiaoha.xiaohashu.auth.controller;
 
-import com.leexiaoha.framework.biz.operationlog.aspect.ApiOperationLog;
-import com.leexiaoha.framework.common.response.Response;
-import org.springframework.validation.annotation.Validated;
+import com.leexiaoha.xiaohashu.auth.alarm.AlarmInterface;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDateTime;
 
 /**
  * @author: leehoooy
- * @date: 2026/10/30 13:05
+ * @create: 2026/11/2 11:27
  * @description:
- */
+ **/
 @RestController
+@RefreshScope
+@Slf4j
 public class TestController {
+
+    @Value("${rate-limit.api.limit}")
+    private Integer limit;
+
+    @Resource
+    private AlarmInterface alarm;
+
     @GetMapping("/test")
-    @ApiOperationLog(description = "测试接口")
-    public Response<String> test() {
-        return Response.success("Hello Lee Java 20261030");
+    public String test() {
+        return "当前限流阈值为: " + limit;
     }
 
-    @GetMapping("/test2")
-    @ApiOperationLog(description = "测试接口2")
-    public Response<User> test2() {
-        return Response.success(User.builder()
-                .nickName("狸小哈")
-                .createTime(LocalDateTime.now())
-                .build());
+    @GetMapping("/alarm")
+    public String sendAlarm() {
+        boolean success = alarm.send("系统出错啦，犬小哈这个月绩效没了，速度上线解决问题！");
+        return success ? "alarm success" : "alarm failed";
     }
-    @PostMapping("/test2")
-    @ApiOperationLog(description = "测试接口2")
-    public Response<User> test2(@RequestBody @Validated User user) {
-        int i = 1 / 0 ;
-        return Response.success(user);
-    }
+
 }
-
-
