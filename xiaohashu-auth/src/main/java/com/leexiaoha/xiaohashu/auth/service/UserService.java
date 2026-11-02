@@ -1,6 +1,7 @@
 package com.leexiaoha.xiaohashu.auth.service;
 
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.auth.model.vo.user.UpdatePasswordReqVO;
 import com.leexiaoha.xiaohashu.auth.model.vo.user.UserLoginReqVO;
 
 /**
@@ -16,4 +17,18 @@ public interface UserService {
      * @return
      */
     Response<String> loginAndRegister(UserLoginReqVO userLoginReqVO);
+
+    /**
+     * 退出登录
+     *
+     * @return
+     */
+    Response<?> logout();
+
+    /**
+     * 修改密码
+     * @param updatePasswordReqVO
+     * @return
+     */
+    Response<?> updatePassword(UpdatePasswordReqVO updatePasswordReqVO);
 }

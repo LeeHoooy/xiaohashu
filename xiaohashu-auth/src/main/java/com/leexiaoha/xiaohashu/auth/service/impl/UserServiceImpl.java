@@ -3,7 +3,7 @@ package com.leexiaoha.xiaohashu.auth.service.impl;
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import com.google.common.base.Preconditions;
-import com.google.common.collect.Lists;
+import com.leexiaoha.framework.biz.context.holder.LoginUserContextHolder;
 import com.leexiaoha.framework.common.enums.DeletedEnum;
 import com.leexiaoha.framework.common.enums.StatusEnum;
 import com.leexiaoha.framework.common.exception.BizException;
@@ -11,12 +11,16 @@ import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.framework.common.util.JsonUtils;
 import com.leexiaoha.xiaohashu.auth.constant.RedisKeyConstants;
 import com.leexiaoha.xiaohashu.auth.constant.RoleConstants;
+import com.leexiaoha.xiaohashu.auth.domain.dataobject.RoleDO;
 import com.leexiaoha.xiaohashu.auth.domain.dataobject.UserDO;
 import com.leexiaoha.xiaohashu.auth.domain.dataobject.UserRoleDO;
+import com.leexiaoha.xiaohashu.auth.domain.mapper.RoleDOMapper;
 import com.leexiaoha.xiaohashu.auth.domain.mapper.UserDOMapper;
 import com.leexiaoha.xiaohashu.auth.domain.mapper.UserRoleDOMapper;
 import com.leexiaoha.xiaohashu.auth.enums.LoginTypeEnum;
 import com.leexiaoha.xiaohashu.auth.enums.ResponseCodeEnum;
+
+import com.leexiaoha.xiaohashu.auth.model.vo.user.UpdatePasswordReqVO;
 import com.leexiaoha.xiaohashu.auth.model.vo.user.UserLoginReqVO;
 import com.leexiaoha.xiaohashu.auth.service.UserService;
 import jakarta.annotation.Resource;
@@ -24,11 +28,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -50,6 +55,10 @@ public class UserServiceImpl implements UserService {
     private UserRoleDOMapper userRoleDOMapper;
     @Resource
     private TransactionTemplate transactionTemplate;
+    @Resource
+    private RoleDOMapper roleDOMapper;
+    @Resource
+    private PasswordEncoder passwordEncoder;
 
     /**
      * 登录和注册
@@ -101,8 +110,22 @@ public class UserServiceImpl implements UserService {
                 }
                 break;
             case PASSWORD: // 密码登录
-                // todo
-
+                String password = userLoginReqVO.getPassword();
+                // 根据手机号查询
+                UserDO userDO1 = userDOMapper.selectByPhone(phone);
+                // 判断该手机号是否注册
+                if(Objects.isNull(userDO1)){
+                    throw new BizException(ResponseCodeEnum.USER_NOT_FOUND);
+                }
+                // 拿到密文密码
+                String encodePassword = userDO1.getPassword();
+                // 匹配密码是否一致
+                boolean isPasswordCorrect = passwordEncoder.matches(password, encodePassword);
+                // 如果不正确，则抛出业务异常，提示用户名或者密码不正确
+                if (!isPasswordCorrect) {
+                    throw new BizException(ResponseCodeEnum.PHONE_OR_PASSWORD_ERROR);
+                }
+                userId = userDO1.getId();
                 break;
             default:
                 break;
@@ -115,6 +138,42 @@ public class UserServiceImpl implements UserService {
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         // 返回 Token 令牌
         return Response.success(tokenInfo.tokenValue);
+    }
+
+    /**
+     * 退出登录
+     * @return
+     */
+    @Override
+    public Response<?> logout() {
+        Long userId = LoginUserContextHolder.getUserId();
+        log.info("==> 用户退出登录, userId: {}", userId);
+        // 退出登录 (指定用户 ID)
+        StpUtil.logout(userId);
+        return Response.success();
+    }
+
+    /**
+     * 修改密码
+     * @param updatePasswordReqVO
+     * @return
+     */
+    @Override
+    public Response<?> updatePassword(UpdatePasswordReqVO updatePasswordReqVO) {
+        // 新密码
+        String newPassword = updatePasswordReqVO.getNewPassword();
+        // 密码加密
+        String encodePassword = passwordEncoder.encode(newPassword);
+        // 获取当前请求对应的用户 ID
+        Long userId = LoginUserContextHolder.getUserId();
+        UserDO userDO = UserDO.builder()
+                .id(userId)
+                .password(encodePassword)
+                .updateTime(LocalDateTime.now())
+                .build();
+        userDOMapper.updateByPrimaryKeySelective(userDO);
+
+        return Response.success();
     }
 
     /**
@@ -155,10 +214,13 @@ public class UserServiceImpl implements UserService {
                         .build();
                 userRoleDOMapper.insert(userRoleDO);
 
+                RoleDO roleDO = roleDOMapper.selectByPrimaryKey(RoleConstants.COMMON_USER_ROLE_ID);
+
                 // 将该用户的角色 ID 存入 Redis 中
-                List<Long> roles = Lists.newArrayList();
-                roles.add(RoleConstants.COMMON_USER_ROLE_ID);
-                String userRolesKey = RedisKeyConstants.buildUserRoleKey(phone);
+                List<String> roles = new ArrayList<>(1);
+                roles.add(roleDO.getRoleKey());
+
+                String userRolesKey = RedisKeyConstants.buildUserRoleKey(userId);
                 redisTemplate.opsForValue().set(userRolesKey, JsonUtils.toJsonString(roles));
 
                 return userId;
