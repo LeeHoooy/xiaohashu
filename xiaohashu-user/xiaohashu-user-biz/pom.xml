@@ -97,6 +97,10 @@
             <groupId>com.leexiaoha</groupId>
             <artifactId>xiaoha-spring-boot-starter-jackson</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.leexiaoha</groupId>
+            <artifactId>xiaohashu-distributed-id-generator-api</artifactId>
+        </dependency>
 
     </dependencies>
 

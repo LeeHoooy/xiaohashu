@@ -1,0 +1,29 @@
+package com.leexiaoha.xiaohashu.kv.dto.api;
+
+import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.kv.dto.constant.Apiconstants;
+import com.leexiaoha.xiaohashu.kv.dto.req.AddNoteContentReqDTO;
+import com.leexiaoha.xiaohashu.kv.dto.req.DeleteNoteContentReqDTO;
+import com.leexiaoha.xiaohashu.kv.dto.req.FindNoteContentReqDTO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+/**
+ * @author: leehoooy
+ * @create: 2026/11/4 15:05
+ * @description: K-V 键值存储 Feign 接口
+ **/
+@FeignClient(name = Apiconstants.SERVICE_NAME)
+public interface KeyValueFeignApi {
+    String PREFIX = "/kv";
+
+    @PostMapping(value = PREFIX + "/note/content/add")
+    Response<?> addNoteContent(@RequestBody AddNoteContentReqDTO addNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/note/content/find")
+    Response<?> findNoteContent(@RequestBody FindNoteContentReqDTO findNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/note/content/delete")
+    Response<?> deleteNoteContent(@RequestBody DeleteNoteContentReqDTO deleteNoteContentReqDTO);
+}

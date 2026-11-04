@@ -28,6 +28,9 @@
         <!-- 用户服务 -->
         <module>xiaohashu-user</module>
         <module>xiaohashu-user/xiaohashu-user-biz</module>
+        <!-- KV 键值存储服务 -->
+        <module>xiaohashu-kv</module>
+        <module>xiaohashu-distributed-id-generator</module>
     </modules>
 
     <properties>
@@ -71,7 +74,16 @@
     <!-- 统一依赖管理 -->
     <dependencyManagement>
         <dependencies>
-
+            <dependency>
+                <groupId>com.leexiaoha</groupId>
+                <artifactId>xiaohashu-distributed-id-generator-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.leexiaoha</groupId>
+                <artifactId>xiaohashu-kv-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
             <dependency>
                 <groupId>com.leexiaoha</groupId>
                 <artifactId>xiaohashu-user-api</artifactId>
