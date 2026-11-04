@@ -1,1 +1,2 @@
 com.leexiaoha.framework.biz.context.config.ContextAutoConfiguration
+com.leexiaoha.framework.biz.context.config.FeignContextAutoConfiguration

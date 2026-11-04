@@ -1,7 +1,7 @@
 package com.leexiaoha.xiaohashu.auth.sms;
 
 import com.aliyun.dypnsapi20170525.models.SendSmsVerifyCodeResponse;
-import com.leexiaoha.framework.common.util.JsonUtils;
+import com.leexiaoha.framework.common.utils.JsonUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

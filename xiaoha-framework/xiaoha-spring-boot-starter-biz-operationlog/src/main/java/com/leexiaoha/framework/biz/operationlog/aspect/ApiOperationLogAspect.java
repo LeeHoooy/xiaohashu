@@ -1,6 +1,6 @@
 package com.leexiaoha.framework.biz.operationlog.aspect;
 
-import com.leexiaoha.framework.common.util.JsonUtils;
+import com.leexiaoha.framework.common.utils.JsonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
