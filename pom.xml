@@ -31,6 +31,7 @@
         <!-- KV 键值存储服务 -->
         <module>xiaohashu-kv</module>
         <module>xiaohashu-distributed-id-generator</module>
+        <module>xiaohashu-note</module>
     </modules>
 
     <properties>
@@ -69,11 +70,18 @@
         <jaxb-runtime.version>2.3.3</jaxb-runtime.version>
         <qiniu-java-sdk.version>7.19.0</qiniu-java-sdk.version>
         <feign-form.version>3.8.0</feign-form.version>
+        <caffeine.version>3.1.8</caffeine.version>
     </properties>
 
     <!-- 统一依赖管理 -->
     <dependencyManagement>
         <dependencies>
+            <!-- Caffeine 本地缓存 -->
+            <dependency>
+                <groupId>com.github.ben-manes.caffeine</groupId>
+                <artifactId>caffeine</artifactId>
+                <version>${caffeine.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.leexiaoha</groupId>
                 <artifactId>xiaohashu-distributed-id-generator-api</artifactId>

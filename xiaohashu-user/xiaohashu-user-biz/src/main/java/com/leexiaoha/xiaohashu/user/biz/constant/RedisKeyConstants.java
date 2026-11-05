@@ -36,5 +36,21 @@ public class RedisKeyConstants {
         return ROLE_PERMISSIONS_KEY_PREFIX + roleKey;
     }
 
+    /**
+     * 用户信息数据 KEY 前缀
+     */
+    private static final String USER_INFO_KEY_PREFIX = "user:info:";
+
+    // 省略...
+
+    /**
+     * 构建角色对应的信息集合 KEY
+     * @param userId
+     * @return
+     */
+    public static String buildUserInfoKey(Long userId) {
+        return USER_INFO_KEY_PREFIX + userId;
+    }
+
 
 }
