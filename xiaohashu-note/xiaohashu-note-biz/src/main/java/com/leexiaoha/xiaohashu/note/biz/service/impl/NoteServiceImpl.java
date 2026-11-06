@@ -9,6 +9,7 @@ import com.leexiaoha.framework.biz.context.holder.LoginUserContextHolder;
 import com.leexiaoha.framework.common.exception.BizException;
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.framework.common.utils.JsonUtils;
+import com.leexiaoha.xiaohashu.note.biz.constant.MQConstants;
 import com.leexiaoha.xiaohashu.note.biz.constant.RedisKeyConstants;
 import com.leexiaoha.xiaohashu.note.biz.domain.dataobject.NoteDO;
 import com.leexiaoha.xiaohashu.note.biz.domain.mapper.NoteDOMapper;
@@ -17,10 +18,7 @@ import com.leexiaoha.xiaohashu.note.biz.enums.NoteStatusEnum;
 import com.leexiaoha.xiaohashu.note.biz.enums.NoteTypeEnum;
 import com.leexiaoha.xiaohashu.note.biz.enums.NoteVisibleEnum;
 import com.leexiaoha.xiaohashu.note.biz.enums.ResponseCodeEnum;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailRspVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.PublishNoteReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.UpdateNoteReqVO;
+import com.leexiaoha.xiaohashu.note.biz.model.vo.*;
 import com.leexiaoha.xiaohashu.note.biz.rpc.DistributedIdGeneratorRpcService;
 import com.leexiaoha.xiaohashu.note.biz.rpc.KeyValueRpcService;
 import com.leexiaoha.xiaohashu.note.biz.rpc.UserRpcService;
@@ -30,7 +28,12 @@ import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.rocketmq.client.producer.SendCallback;
+import org.apache.rocketmq.client.producer.SendResult;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,6 +68,8 @@ public class NoteServiceImpl implements NoteService {
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
     @Resource
     private RedisTemplate<String, String> redisTemplate;
+    @Resource
+    private RocketMQTemplate rocketMQTemplate;
     /**
      * 笔记详情本地缓存
      */
@@ -183,6 +188,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 根据笔记 ID 查询笔记详情
+     *
      * @param findNoteDetailReqVO
      * @return
      */
@@ -300,7 +306,7 @@ public class NoteServiceImpl implements NoteService {
         threadPoolTaskExecutor.submit(() -> {
             String noteDetailJson1 = JsonUtils.toJsonString(findNoteDetailRspVO);
             // 过期时间（保底1天 + 随机秒数，将缓存过期时间打散，防止同一时间大量缓存失效，导致数据库压力太大）
-            long expireSeconds = 60*60*24 + RandomUtil.randomInt(60*60*24);
+            long expireSeconds = 60 * 60 * 24 + RandomUtil.randomInt(60 * 60 * 24);
             redisTemplate.opsForValue().set(noteDetailRedisKey, noteDetailJson1, expireSeconds, TimeUnit.SECONDS);
         });
 
@@ -309,9 +315,10 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 校验笔记的可见性
-     * @param visible 是否可见
+     *
+     * @param visible    是否可见
      * @param currUserId 当前用户 ID
-     * @param creatorId 笔记创建者
+     * @param creatorId  笔记创建者
      */
     private void checkNoteVisible(Integer visible, Long currUserId, Long creatorId) {
         if (Objects.equals(visible, NoteVisibleEnum.PRIVATE.getCode())
@@ -319,8 +326,10 @@ public class NoteServiceImpl implements NoteService {
             throw new BizException(ResponseCodeEnum.NOTE_PRIVATE);
         }
     }
+
     /**
      * 校验笔记的可见性（针对 VO 实体类）
+     *
      * @param userId
      * @param findNoteDetailRspVO
      */
@@ -333,6 +342,7 @@ public class NoteServiceImpl implements NoteService {
 
     /**
      * 更新笔记
+     *
      * @param updateNoteReqVO
      * @return
      */
@@ -353,7 +363,7 @@ public class NoteServiceImpl implements NoteService {
         String imgUris = null;
         String videoUri = null;
 
-        switch (noteTypeEnum){
+        switch (noteTypeEnum) {
             case IMAGE_TEXT: // 图文笔记
                 List<String> imgUriList = updateNoteReqVO.getImgUris();
                 // 校验图片是否为空
@@ -380,6 +390,11 @@ public class NoteServiceImpl implements NoteService {
             // 判断一下提交的话题, 是否是真实存在的
             if (StringUtils.isBlank(topicName)) throw new BizException(ResponseCodeEnum.TOPIC_NOT_FOUND);
         }
+
+        // 删除 Redis 缓存
+        String noteDetailRedisKey = RedisKeyConstants.buildNoteDetailKey(noteId);
+        redisTemplate.delete(noteDetailRedisKey);
+
         // 更新笔记元数据表 t_note
         String content = updateNoteReqVO.getContent();
         NoteDO noteDO = NoteDO.builder()
@@ -396,12 +411,29 @@ public class NoteServiceImpl implements NoteService {
 
         noteDOMapper.updateByPrimaryKey(noteDO);
 
-        // 删除 Redis 缓存
-        String noteDetailRedisKey = RedisKeyConstants.buildNoteDetailKey(noteId);
-        redisTemplate.delete(noteDetailRedisKey);
+        // 一致性保证，延迟双删策略
+        // 异步发送延时消息
+        Message<String> message = MessageBuilder.withPayload(String.valueOf(noteId)).build();
+        rocketMQTemplate.asyncSend(MQConstants.TOPIC_DELAY_DELETE_NOTE_REDIS_CACHE, message, new SendCallback() {
+                    @Override
+                    public void onSuccess(SendResult sendResult) {
+                        log.info("## 延时删除 Redis 笔记缓存消息发送成功...");
+                    }
 
-        // 删除本地缓存
-        LOCAL_CACHE.invalidate(noteId);
+                    @Override
+                    public void onException(Throwable e) {
+                        log.error("## 延时删除 Redis 笔记缓存消息发送失败...", e);
+                    }
+                }, 3000,
+                1
+        );
+
+        // // 删除本地缓存
+        // LOCAL_CACHE.invalidate(noteId);
+
+        // 同步发送广播模式 MQ，将所有实例中的本地缓存都删除掉
+        rocketMQTemplate.syncSend(MQConstants.TOPIC_DELETE_NOTE_LOCAL_CACHE, noteId);
+        log.info("====> MQ：删除笔记本地缓存发送成功...");
 
         // 笔记内容更新
         // 查询此篇笔记内容对应的 UUID
@@ -423,6 +455,125 @@ public class NoteServiceImpl implements NoteService {
         if (!isUpdateContentSuccess) {
             throw new BizException(ResponseCodeEnum.NOTE_UPDATE_FAIL);
         }
+        return Response.success();
+    }
+
+    /**
+     * 删除笔记本地缓存
+     *
+     * @param noteId
+     */
+    @Override
+    public void deleteNoteLocalCache(Long noteId) {
+        LOCAL_CACHE.invalidate(noteId);
+    }
+
+    /**
+     * 删除笔记
+     * @param deleteNoteReqVO
+     * @return
+     */
+    @Override
+    public Response<?> deleteNote(DeleteNoteReqVO deleteNoteReqVO) {
+        // 笔记 ID
+        Long noteId = deleteNoteReqVO.getId();
+
+        // 逻辑删除
+        NoteDO noteDO = NoteDO.builder()
+                .id(noteId)
+                .status(NoteStatusEnum.DELETED.getCode())
+                .updateTime(LocalDateTime.now())
+                .build();
+        int count = noteDOMapper.updateByPrimaryKeySelective(noteDO);
+
+        // 若影响的行数为 0，则表示该笔记不存在
+        if (count == 0) {
+            throw new BizException(ResponseCodeEnum.NOTE_NOT_FOUND);
+        }
+
+        // 删除缓存
+        String noteDetailRedisKey = RedisKeyConstants.buildNoteDetailKey(noteId);
+        redisTemplate.delete(noteDetailRedisKey);
+
+        // 同步发送广播模式 MQ，将所有实例中的本地缓存都删除掉
+        rocketMQTemplate.syncSend(MQConstants.TOPIC_DELETE_NOTE_LOCAL_CACHE, noteId);
+
+        return Response.success();
+    }
+
+    /**
+     * 修改笔记只对本人可见
+     * @param updateNoteVisibleOnlyMeReqVO
+     * @return
+     */
+    @Override
+    public Response<?> visibleOnlyMe(UpdateNoteVisibleOnlyMeReqVO updateNoteVisibleOnlyMeReqVO) {
+        // 笔记 ID
+        Long noteId = updateNoteVisibleOnlyMeReqVO.getId();
+
+        // 构建更新 DO 实体类
+        NoteDO noteDO = NoteDO.builder()
+                .id(noteId)
+                .visible(NoteVisibleEnum.PRIVATE.getCode()) // 可见性设置为仅对自己可见
+                .updateTime(LocalDateTime.now())
+                .build();
+
+        // 执行更新 SQL
+        int count = noteDOMapper.updateVisibleOnlyMe(noteDO);
+
+        // 若影响的行数为 0，则表示该笔记无法修改为仅自己可见
+        if (count == 0) {
+            throw new BizException(ResponseCodeEnum.NOTE_CANT_VISIBLE_ONLY_ME);
+        }
+
+        // 删除 Redis 缓存
+        String noteDetailRedisKey = RedisKeyConstants.buildNoteDetailKey(noteId);
+        redisTemplate.delete(noteDetailRedisKey);
+
+        // 同步发送广播模式 MQ，将所有实例中的本地缓存都删除掉
+        rocketMQTemplate.syncSend(MQConstants.TOPIC_DELETE_NOTE_LOCAL_CACHE, noteId);
+        log.info("====> MQ：删除笔记本地缓存发送成功...");
+
+        return Response.success();
+    }
+
+    /**
+     * 置顶 or 取消置顶
+     * @param topNoteReqVO
+     * @return
+     */
+    @Override
+    public Response<?> topNote(TopNoteReqVO topNoteReqVO) {
+        // 笔记 ID
+        Long noteId = topNoteReqVO.getId();
+        // 是否置顶
+        Boolean isTop = topNoteReqVO.getIsTop();
+
+        // 当前登录用户 ID
+        Long currUserId = LoginUserContextHolder.getUserId();
+
+        // 构建置顶/取消置顶 DO 实体类
+        NoteDO noteDO = NoteDO.builder()
+                .id(noteId)
+                .isTop(isTop)
+                .updateTime(LocalDateTime.now())
+                .creatorId(currUserId) // 只有笔记所有者，才能置顶/取消置顶笔记
+                .build();
+
+        int count = noteDOMapper.updateIsTop(noteDO);
+
+        if (count == 0) {
+            throw new BizException(ResponseCodeEnum.NOTE_CANT_OPERATE);
+        }
+
+        // 删除 Redis 缓存
+        String noteDetailRedisKey = RedisKeyConstants.buildNoteDetailKey(noteId);
+        redisTemplate.delete(noteDetailRedisKey);
+
+        // 同步发送广播模式 MQ，将所有实例中的本地缓存都删除掉
+        rocketMQTemplate.syncSend(MQConstants.TOPIC_DELETE_NOTE_LOCAL_CACHE, noteId);
+        log.info("====> MQ：删除笔记本地缓存发送成功...");
+
         return Response.success();
     }
 }

@@ -2,10 +2,7 @@ package com.leexiaoha.xiaohashu.note.biz.controller;
 
 import com.leexiaoha.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.leexiaoha.framework.common.response.Response;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailRspVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.PublishNoteReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.UpdateNoteReqVO;
+import com.leexiaoha.xiaohashu.note.biz.model.vo.*;
 import com.leexiaoha.xiaohashu.note.biz.service.NoteService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -45,4 +42,23 @@ public class NoteController {
     public Response<?> updateNote(@Validated @RequestBody UpdateNoteReqVO updateNoteReqVO) {
         return noteService.updateNote(updateNoteReqVO);
     }
+
+    @PostMapping(value = "/delete")
+    @ApiOperationLog(description = "删除笔记")
+    public Response<?> deleteNote(@Validated @RequestBody DeleteNoteReqVO deleteNoteReqVO) {
+        return noteService.deleteNote(deleteNoteReqVO);
+    }
+
+    @PostMapping(value = "/visible/onlyme")
+    @ApiOperationLog(description = "笔记仅对自己可见")
+    public Response<?> visibleOnlyMe(@Validated @RequestBody UpdateNoteVisibleOnlyMeReqVO updateNoteVisibleOnlyMeReqVO) {
+        return noteService.visibleOnlyMe(updateNoteVisibleOnlyMeReqVO);
+    }
+
+    @PostMapping(value = "/top")
+    @ApiOperationLog(description = "置顶/取消置顶笔记")
+    public Response<?> topNote(@Validated @RequestBody TopNoteReqVO topNoteReqVO) {
+        return noteService.topNote(topNoteReqVO);
+    }
+
 }

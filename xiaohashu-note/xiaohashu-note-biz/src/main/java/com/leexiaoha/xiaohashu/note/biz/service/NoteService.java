@@ -1,10 +1,7 @@
 package com.leexiaoha.xiaohashu.note.biz.service;
 
 import com.leexiaoha.framework.common.response.Response;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.FindNoteDetailRspVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.PublishNoteReqVO;
-import com.leexiaoha.xiaohashu.note.biz.model.vo.UpdateNoteReqVO;
+import com.leexiaoha.xiaohashu.note.biz.model.vo.*;
 
 /**
  * @author: leehoooy
@@ -32,4 +29,32 @@ public interface NoteService {
      * @return
      */
     Response<?> updateNote(UpdateNoteReqVO updateNoteReqVO);
+
+    /**
+     * 删除本地笔记缓存
+     * @param noteId
+     */
+    void deleteNoteLocalCache(Long noteId);
+
+    /**
+     * 删除笔记
+     * @param deleteNoteReqVO
+     * @return
+     */
+    Response<?> deleteNote(DeleteNoteReqVO deleteNoteReqVO);
+
+    /**
+     * 笔记仅对自己可见
+     * @param updateNoteVisibleOnlyMeReqVO
+     * @return
+     */
+    Response<?> visibleOnlyMe(UpdateNoteVisibleOnlyMeReqVO updateNoteVisibleOnlyMeReqVO);
+
+    /**
+     * 笔记置顶 / 取消置顶
+     * @param topNoteReqVO
+     * @return
+     */
+    Response<?> topNote(TopNoteReqVO topNoteReqVO);
+
 }
