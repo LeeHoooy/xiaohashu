@@ -1,0 +1,29 @@
+package com.leexiaoha.xiaohashu.count.biz.constant;
+
+/**
+ * @author: leehoooy
+ * @create: 2026/11/5 16:28
+ * @description: MQ 常量
+ **/
+public interface MQConstants {
+    /**
+     * Topic: 关注数计数
+     */
+    String TOPIC_COUNT_FOLLOWING = "CountFollowingTopic";
+
+    /**
+     * Topic: 粉丝数计数
+     */
+    String TOPIC_COUNT_FANS = "CountFansTopic";
+
+    /**
+     * Topic: 粉丝数计数入库
+     */
+    String TOPIC_COUNT_FANS_2_DB = "CountFans2DBTopic";
+
+    /**
+     * Topic: 关注数计数入库
+     */
+    String TOPIC_COUNT_FOLLOWING_2_DB = "CountFollowing2DBTopic";
+
+}

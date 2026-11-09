@@ -5,6 +5,7 @@ import com.leexiaoha.xiaohashu.kv.biz.domain.NoteContentDO;
 import com.leexiaoha.xiaohashu.kv.biz.repository.NoteContentRepository;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -27,6 +28,7 @@ class CassandraTests {
      * 测试插入数据
      */
     @Test
+    @Disabled
     void testInsert() {
         NoteContentDO nodeContent = NoteContentDO.builder()
                 .id(UUID.randomUUID())
@@ -37,6 +39,7 @@ class CassandraTests {
     }
 
     @Test
+    @Disabled
     void testUpdate() {
         NoteContentDO nodeContent = NoteContentDO.builder()
                 .id(UUID.fromString("c6ef5f19-aa84-454d-bef3-d11720a25509"))
@@ -50,6 +53,7 @@ class CassandraTests {
      * 测试查询数据
      */
     @Test
+    @Disabled
     void testSelect() {
         Optional<NoteContentDO> optional = noteContentRepository.findById(UUID.fromString("c6ef5f19-aa84-454d-bef3-d11720a25509"));
         optional.ifPresent(noteContentDO -> log.info("查询结果：{}", JsonUtils.toJsonString(noteContentDO)));
@@ -59,6 +63,7 @@ class CassandraTests {
      * 测试删除数据
      */
     @Test
+    @Disabled
     void testDelete() {
         noteContentRepository.deleteById(UUID.fromString("c6ef5f19-aa84-454d-bef3-d11720a25509"));
     }

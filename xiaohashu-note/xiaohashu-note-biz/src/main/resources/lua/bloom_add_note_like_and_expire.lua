@@ -1,0 +1,10 @@
+-- 添加要点赞的笔记 ID 到布隆过滤器中。
+-- 操作的 Key
+local key = KEYS[1]
+local noteId = ARGV[1] -- 笔记ID
+local expireSeconds = ARGV[2] -- 过期时间（秒）
+
+redis.call("BF.ADD", key, noteId)
+-- 设置过期时间
+redis.call("EXPIRE", key, expireSeconds)
+return 0
