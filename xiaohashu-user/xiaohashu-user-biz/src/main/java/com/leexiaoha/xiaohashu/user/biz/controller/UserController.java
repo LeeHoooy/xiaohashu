@@ -4,10 +4,7 @@ import com.leexiaoha.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.xiaohashu.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.leexiaoha.xiaohashu.user.biz.service.UserService;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByIdReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByPhoneReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.RegisterUserReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.UpdateUserPasswordReqDTO;
+import com.leexiaoha.xiaohashu.user.dto.req.*;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByIdRspDTO;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByPhoneRspDTO;
 import jakarta.annotation.Resource;
@@ -18,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @author: leehoooy
@@ -65,6 +64,12 @@ public class UserController {
     @ApiOperationLog(description = "查询用户信息")
     public Response<FindUserByIdRspDTO> findById(@Validated @RequestBody FindUserByIdReqDTO findUserByIdReqDTO) {
         return userService.findById(findUserByIdReqDTO);
+    }
+
+    @PostMapping("/findByIds")
+    @ApiOperationLog(description = "批量查询用户信息")
+    public Response<List<FindUserByIdRspDTO>> findByIds(@Validated @RequestBody FindUsersByIdsReqDTO findUsersByIdsReqDTO) {
+        return userService.findByIds(findUsersByIdsReqDTO);
     }
 
 

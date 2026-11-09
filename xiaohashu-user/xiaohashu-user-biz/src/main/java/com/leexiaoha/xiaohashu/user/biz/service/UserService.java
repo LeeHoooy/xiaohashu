@@ -2,12 +2,11 @@ package com.leexiaoha.xiaohashu.user.biz.service;
 
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.xiaohashu.user.biz.model.vo.UpdateUserInfoReqVO;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByIdReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByPhoneReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.RegisterUserReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.UpdateUserPasswordReqDTO;
+import com.leexiaoha.xiaohashu.user.dto.req.*;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByIdRspDTO;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByPhoneRspDTO;
+
+import java.util.List;
 
 /**
  * @author: leehoooy
@@ -54,4 +53,12 @@ public interface UserService {
      * @return
      */
     Response<FindUserByIdRspDTO> findById(FindUserByIdReqDTO findUserByIdReqDTO);
+
+    /**
+     * 批量根据用户 ID 查询用户信息
+     *
+     * @param findUsersByIdsReqDTO
+     * @return
+     */
+    Response<List<FindUserByIdRspDTO>> findByIds(FindUsersByIdsReqDTO findUsersByIdsReqDTO);
 }

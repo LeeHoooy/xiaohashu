@@ -2,15 +2,14 @@ package com.leexiaoha.xiaohashu.user.api;
 
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.xiaohashu.user.constant.ApiConstants;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByIdReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.FindUserByPhoneReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.RegisterUserReqDTO;
-import com.leexiaoha.xiaohashu.user.dto.req.UpdateUserPasswordReqDTO;
+import com.leexiaoha.xiaohashu.user.dto.req.*;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByIdRspDTO;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByPhoneRspDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
 
 /**
  * @author: leehoooy
@@ -46,5 +45,13 @@ public interface UserFeignApi {
     @PostMapping(value = PREFIX + "/findById")
     Response<FindUserByIdRspDTO> findById(@RequestBody FindUserByIdReqDTO findUserByIdReqDTO);
 
+    /**
+     * 根据用户 ID 查询用户信息
+     *
+     * @param findUsersByIdsReqDTO
+     * @return
+     */
+    @PostMapping(value = PREFIX + "/findByIds")
+    Response<List<FindUserByIdRspDTO>> findByIds(@RequestBody FindUsersByIdsReqDTO findUsersByIdsReqDTO);
 
 }
