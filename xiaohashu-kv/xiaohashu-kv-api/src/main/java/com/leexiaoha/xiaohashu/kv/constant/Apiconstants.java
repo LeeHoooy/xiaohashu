@@ -1,4 +1,4 @@
-package com.leexiaoha.xiaohashu.kv.dto.constant;
+package com.leexiaoha.xiaohashu.kv.constant;
 
 /**
  * @author: leehoooy

@@ -1,6 +1,6 @@
 package com.leexiaoha.xiaohashu.kv.biz.repository;
 
-import com.leexiaoha.xiaohashu.kv.biz.domain.NoteContentDO;
+import com.leexiaoha.xiaohashu.kv.biz.domain.dataobject.NoteContentDO;
 import org.springframework.data.cassandra.repository.CassandraRepository;
 
 import java.util.UUID;

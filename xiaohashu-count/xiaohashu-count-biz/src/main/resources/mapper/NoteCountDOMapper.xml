@@ -100,4 +100,10 @@
       comment_total = #{commentTotal,jdbcType=BIGINT}
     where id = #{id,jdbcType=BIGINT}
   </update>
+  <insert id="insertOrUpdateCommentTotalByNoteId" parameterType="map">
+    INSERT INTO t_note_count (note_id, comment_total)
+    VALUES (#{noteId}, #{count})
+    ON DUPLICATE KEY UPDATE comment_total = comment_total + (#{count});
+  </insert>
+
 </mapper>

@@ -1,4 +1,4 @@
-package com.leexiaoha.xiaohashu.kv.biz.domain;
+package com.leexiaoha.xiaohashu.kv.biz.domain.dataobject;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -7,21 +7,20 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.cassandra.core.mapping.PrimaryKey;
 import org.springframework.data.cassandra.core.mapping.Table;
 
-import java.util.UUID;
-
 /**
  * @author: leehoooy
- * @create: 2026/11/4 14:34
- * @description: 笔记内容
+ * @create: 2026/11/12 15:07
+ * @description:
  **/
-@Table("note_content")
+@Table("comment_content")
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
-public class NoteContentDO {
-    @PrimaryKey("id")
-    private UUID id;
+public class CommentContentDO {
+
+    @PrimaryKey
+    private CommentContentPrimaryKey primaryKey;
 
     private String content;
 }

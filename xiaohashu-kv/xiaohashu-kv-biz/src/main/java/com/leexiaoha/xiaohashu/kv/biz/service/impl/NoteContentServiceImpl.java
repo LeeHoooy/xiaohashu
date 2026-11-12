@@ -2,7 +2,7 @@ package com.leexiaoha.xiaohashu.kv.biz.service.impl;
 
 import com.leexiaoha.framework.common.exception.BizException;
 import com.leexiaoha.framework.common.response.Response;
-import com.leexiaoha.xiaohashu.kv.biz.domain.NoteContentDO;
+import com.leexiaoha.xiaohashu.kv.biz.domain.dataobject.NoteContentDO;
 import com.leexiaoha.xiaohashu.kv.biz.enums.ResponseCodeEnum;
 import com.leexiaoha.xiaohashu.kv.biz.repository.NoteContentRepository;
 import com.leexiaoha.xiaohashu.kv.biz.service.NoteContentService;

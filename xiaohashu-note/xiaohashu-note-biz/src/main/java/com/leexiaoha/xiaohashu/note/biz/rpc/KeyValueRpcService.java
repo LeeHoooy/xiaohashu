@@ -1,7 +1,7 @@
 package com.leexiaoha.xiaohashu.note.biz.rpc;
 
 import com.leexiaoha.framework.common.response.Response;
-import com.leexiaoha.xiaohashu.kv.dto.api.KeyValueFeignApi;
+import com.leexiaoha.xiaohashu.kv.api.KeyValueFeignApi;
 import com.leexiaoha.xiaohashu.kv.dto.req.AddNoteContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.req.DeleteNoteContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.req.FindNoteContentReqDTO;

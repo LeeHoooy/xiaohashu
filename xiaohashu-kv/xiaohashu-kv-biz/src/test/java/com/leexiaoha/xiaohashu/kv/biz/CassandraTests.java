@@ -1,7 +1,7 @@
 package com.leexiaoha.xiaohashu.kv.biz;
 
 import com.leexiaoha.framework.common.utils.JsonUtils;
-import com.leexiaoha.xiaohashu.kv.biz.domain.NoteContentDO;
+import com.leexiaoha.xiaohashu.kv.biz.domain.dataobject.NoteContentDO;
 import com.leexiaoha.xiaohashu.kv.biz.repository.NoteContentRepository;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

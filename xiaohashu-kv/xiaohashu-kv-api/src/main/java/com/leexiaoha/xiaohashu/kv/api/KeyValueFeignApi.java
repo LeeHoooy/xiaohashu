@@ -1,8 +1,9 @@
-package com.leexiaoha.xiaohashu.kv.dto.api;
+package com.leexiaoha.xiaohashu.kv.api;
 
 import com.leexiaoha.framework.common.response.Response;
-import com.leexiaoha.xiaohashu.kv.dto.constant.Apiconstants;
+import com.leexiaoha.xiaohashu.kv.constant.Apiconstants;
 import com.leexiaoha.xiaohashu.kv.dto.req.AddNoteContentReqDTO;
+import com.leexiaoha.xiaohashu.kv.dto.req.BatchAddCommentContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.req.DeleteNoteContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.req.FindNoteContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.rsp.FindNoteContentRspDTO;
@@ -27,4 +28,7 @@ public interface KeyValueFeignApi {
 
     @PostMapping(value = PREFIX + "/note/content/delete")
     Response<?> deleteNoteContent(@RequestBody DeleteNoteContentReqDTO deleteNoteContentReqDTO);
+
+    @PostMapping(value = PREFIX + "/comment/content/batchAdd")
+    Response<?> batchAddCommentContent(@RequestBody BatchAddCommentContentReqDTO batchAddCommentContentReqDTO);
 }
