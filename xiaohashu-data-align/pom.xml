@@ -14,6 +14,10 @@
     <packaging>jar</packaging>
 
     <dependencies>
+        <dependency>
+            <groupId>com.leexiaoha</groupId>
+            <artifactId>xiaohashu-search-api</artifactId>
+        </dependency>
         <!-- Jackson 组件 -->
         <dependency>
             <groupId>com.leexiaoha</groupId>
