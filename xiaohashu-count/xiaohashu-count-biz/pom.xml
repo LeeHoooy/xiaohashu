@@ -13,7 +13,10 @@
     <description>计数服务业务模块</description>
 
     <dependencies>
-
+        <dependency>
+            <groupId>com.leexiaoha</groupId>
+            <artifactId>xiaohashu-count-api</artifactId>
+        </dependency>
         <!-- Rocket MQ -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>

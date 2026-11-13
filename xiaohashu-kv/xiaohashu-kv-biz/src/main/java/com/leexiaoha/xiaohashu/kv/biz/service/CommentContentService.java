@@ -3,6 +3,7 @@ package com.leexiaoha.xiaohashu.kv.biz.service;
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.xiaohashu.kv.dto.req.BatchAddCommentContentReqDTO;
 import com.leexiaoha.xiaohashu.kv.dto.req.BatchFindCommentContentReqDTO;
+import com.leexiaoha.xiaohashu.kv.dto.req.DeleteCommentContentReqDTO;
 
 /**
  * @author: leehoooy
@@ -23,5 +24,12 @@ public interface CommentContentService {
      * @return
      */
     Response<?> batchFindCommentContent(BatchFindCommentContentReqDTO batchFindCommentContentReqDTO);
+
+    /**
+     * 删除评论内容
+     * @param deleteCommentContentReqDTO
+     * @return
+     */
+    Response<?> deleteCommentContent(DeleteCommentContentReqDTO deleteCommentContentReqDTO);
 
 }

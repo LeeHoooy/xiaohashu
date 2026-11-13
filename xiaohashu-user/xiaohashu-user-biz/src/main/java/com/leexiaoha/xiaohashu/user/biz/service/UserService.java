@@ -1,6 +1,8 @@
 package com.leexiaoha.xiaohashu.user.biz.service;
 
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileReqVO;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileRspVO;
 import com.leexiaoha.xiaohashu.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.leexiaoha.xiaohashu.user.dto.req.*;
 import com.leexiaoha.xiaohashu.user.dto.resp.FindUserByIdRspDTO;
@@ -61,4 +63,12 @@ public interface UserService {
      * @return
      */
     Response<List<FindUserByIdRspDTO>> findByIds(FindUsersByIdsReqDTO findUsersByIdsReqDTO);
+
+    /**
+     * 获取用户主页信息
+     *
+     * @return
+     */
+    Response<FindUserProfileRspVO> findUserProfile(FindUserProfileReqVO findUserProfileReqVO);
+
 }

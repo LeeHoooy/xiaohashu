@@ -1,6 +1,7 @@
 package com.leexiaoha.xiaohashu.comment.biz.domain.mapper;
 
 import com.leexiaoha.xiaohashu.comment.biz.domain.dataobject.NoteCountDO;
+import org.apache.ibatis.annotations.Param;
 
 public interface NoteCountDOMapper {
     int deleteByPrimaryKey(Long id);
@@ -21,4 +22,13 @@ public interface NoteCountDOMapper {
      * @return
      */
     Long selectCommentTotalByNoteId(Long noteId);
+
+    /**
+     * 更新评论总数
+     * @param noteId
+     * @param count
+     * @return
+     */
+    int updateCommentTotalByNoteId(@Param("noteId") Long noteId,
+                                   @Param("count") int count);
 }

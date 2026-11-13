@@ -12,8 +12,11 @@ import com.leexiaoha.framework.common.enums.DeletedEnum;
 import com.leexiaoha.framework.common.enums.StatusEnum;
 import com.leexiaoha.framework.common.exception.BizException;
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.framework.common.utils.DateUtils;
 import com.leexiaoha.framework.common.utils.JsonUtils;
+import com.leexiaoha.framework.common.utils.NumberUtils;
 import com.leexiaoha.framework.common.utils.ParamUtils;
+import com.leexiaoha.xiaohashu.count.dto.FindUserCountsByIdRspDTO;
 import com.leexiaoha.xiaohashu.user.biz.constant.RedisKeyConstants;
 import com.leexiaoha.xiaohashu.user.biz.constant.RoleConstants;
 import com.leexiaoha.xiaohashu.user.biz.domain.dataobject.RoleDO;
@@ -24,7 +27,10 @@ import com.leexiaoha.xiaohashu.user.biz.domain.mapper.UserDOMapper;
 import com.leexiaoha.xiaohashu.user.biz.domain.mapper.UserRoleDOMapper;
 import com.leexiaoha.xiaohashu.user.biz.enums.ResponseCodeEnum;
 import com.leexiaoha.xiaohashu.user.biz.enums.SexEnum;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileReqVO;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileRspVO;
 import com.leexiaoha.xiaohashu.user.biz.model.vo.UpdateUserInfoReqVO;
+import com.leexiaoha.xiaohashu.user.biz.rpc.CountRpcService;
 import com.leexiaoha.xiaohashu.user.biz.rpc.DistributedIdGeneratorRpcService;
 import com.leexiaoha.xiaohashu.user.biz.rpc.OssRpcService;
 import com.leexiaoha.xiaohashu.user.biz.service.UserService;
@@ -72,6 +78,8 @@ public class UserServiceImpl implements UserService {
     private DistributedIdGeneratorRpcService distributedIdGeneratorRpcService;
     @Resource(name = "taskExecutor")
     private ThreadPoolTaskExecutor threadPoolTaskExecutor;
+    @Resource
+    private CountRpcService countRpcService;
 
     /**
      * 用户信息本地缓存
@@ -430,5 +438,114 @@ public class UserServiceImpl implements UserService {
         }
 
         return Response.success(findUserByIdRspDTOS);
+    }
+
+    /**
+     * 获取用户主页信息
+     *
+     * @param findUserProfileReqVO
+     * @return
+     */
+    @Override
+    public Response<FindUserProfileRspVO> findUserProfile(FindUserProfileReqVO findUserProfileReqVO) {
+        // 要查询的用户 ID
+        Long userId = findUserProfileReqVO.getUserId();
+
+        // 若入参中用户 ID 为空，则查询当前登录用户
+        if (Objects.isNull(userId)) {
+            userId = LoginUserContextHolder.getUserId();
+        }
+
+        // 1. 优先查询 Redis 缓存
+        String userProfileRedisKey = RedisKeyConstants.buildUserProfileKey(userId);
+
+        String userProfileJson = (String) redisTemplate.opsForValue().get(userProfileRedisKey);
+
+        if (StringUtils.isNotBlank(userProfileJson)) {
+            FindUserProfileRspVO findUserProfileRspVO = JsonUtils.parseObject(userProfileJson, FindUserProfileRspVO.class);
+            // 如果是博主本人查看，保证计数的实时性
+            authorGetActualCountData(userId, findUserProfileRspVO);
+            return Response.success(findUserProfileRspVO);
+        }
+
+        // 2. 若 Redis 中无缓存，再查询数据库
+        UserDO userDO = userDOMapper.selectByPrimaryKey(userId);
+
+        if (Objects.isNull(userDO)) {
+            throw new BizException(ResponseCodeEnum.USER_NOT_FOUND);
+        }
+
+        // 构建返参 VO
+        FindUserProfileRspVO findUserProfileRspVO = FindUserProfileRspVO.builder()
+                .userId(userDO.getId())
+                .avatar(userDO.getAvatar())
+                .nickname(userDO.getNickname())
+                .xiaohashuId(userDO.getXiaohashuId())
+                .sex(userDO.getSex())
+                .introduction(userDO.getIntroduction())
+                .build();
+        // 计算年龄
+        LocalDate birthday = userDO.getBirthday();
+        findUserProfileRspVO.setAge(Objects.isNull(birthday) ? 0 : DateUtils.calculateAge(birthday));
+
+        // RPC: Feign 调用计数服务
+        // 关注数、粉丝数、收藏与点赞总数；发布的笔记数，获得的点赞数、收藏数
+        rpcCountServiceAndSetData(userId, findUserProfileRspVO);
+
+        // 异步同步到 Redis 中
+        syncUserProfile2Redis(userProfileRedisKey, findUserProfileRspVO);
+
+        return Response.success(findUserProfileRspVO);
+    }
+
+    /**
+     * Feign 调用计数服务, 并设置计数数据
+     * @param userId
+     * @param findUserProfileRspVO
+     */
+    private void rpcCountServiceAndSetData(Long userId, FindUserProfileRspVO findUserProfileRspVO) {
+        FindUserCountsByIdRspDTO findUserCountsByIdRspDTO = countRpcService.findUserCountById(userId);
+
+        if (Objects.nonNull(findUserCountsByIdRspDTO)) {
+            Long fansTotal = findUserCountsByIdRspDTO.getFansTotal();
+            Long followingTotal = findUserCountsByIdRspDTO.getFollowingTotal();
+            Long likeTotal = findUserCountsByIdRspDTO.getLikeTotal();
+            Long collectTotal = findUserCountsByIdRspDTO.getCollectTotal();
+            Long noteTotal = findUserCountsByIdRspDTO.getNoteTotal();
+
+            findUserProfileRspVO.setFansTotal(NumberUtils.formatNumberString(fansTotal));
+            findUserProfileRspVO.setFollowingTotal(NumberUtils.formatNumberString(followingTotal));
+            findUserProfileRspVO.setLikeAndCollectTotal(NumberUtils.formatNumberString(likeTotal + collectTotal));
+            findUserProfileRspVO.setNoteTotal(NumberUtils.formatNumberString(noteTotal));
+            findUserProfileRspVO.setLikeTotal(NumberUtils.formatNumberString(likeTotal));
+            findUserProfileRspVO.setCollectTotal(NumberUtils.formatNumberString(collectTotal));
+        }
+    }
+
+    /**
+     * 异步同步到 Redis 中
+     *
+     * @param userProfileRedisKey
+     * @param findUserProfileRspVO
+     */
+    private void syncUserProfile2Redis(String userProfileRedisKey, FindUserProfileRspVO findUserProfileRspVO) {
+        threadPoolTaskExecutor.submit(() -> {
+            // 设置随机过期时间 (2小时以内)
+            long expireTime = 60*60 + RandomUtil.randomInt(60 * 60);
+
+            // 将 VO 转为 Json 字符串写入到 Redis 中
+            redisTemplate.opsForValue().set(userProfileRedisKey, JsonUtils.toJsonString(findUserProfileRspVO), expireTime, TimeUnit.SECONDS);
+        });
+    }
+
+    /**
+     * 作者本人获取真实的计数数据（保证实时性）
+     * @param userId
+     * @param findUserProfileRspVO
+     */
+    private void authorGetActualCountData(Long userId, FindUserProfileRspVO findUserProfileRspVO) {
+        if (Objects.equals(userId, LoginUserContextHolder.getUserId())) { // 如果是博主本人
+            rpcCountServiceAndSetData(userId, findUserProfileRspVO);
+        }
     }
 }

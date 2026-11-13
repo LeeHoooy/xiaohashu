@@ -2,6 +2,8 @@ package com.leexiaoha.xiaohashu.user.biz.controller;
 
 import com.leexiaoha.framework.biz.operationlog.aspect.ApiOperationLog;
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileReqVO;
+import com.leexiaoha.xiaohashu.user.biz.model.vo.FindUserProfileRspVO;
 import com.leexiaoha.xiaohashu.user.biz.model.vo.UpdateUserInfoReqVO;
 import com.leexiaoha.xiaohashu.user.biz.service.UserService;
 import com.leexiaoha.xiaohashu.user.dto.req.*;
@@ -70,6 +72,16 @@ public class UserController {
     @ApiOperationLog(description = "批量查询用户信息")
     public Response<List<FindUserByIdRspDTO>> findByIds(@Validated @RequestBody FindUsersByIdsReqDTO findUsersByIdsReqDTO) {
         return userService.findByIds(findUsersByIdsReqDTO);
+    }
+
+    /**
+     * 获取用户主页信息
+     *
+     * @return
+     */
+    @PostMapping(value = "/profile")
+    public Response<FindUserProfileRspVO> findUserProfile(@Validated @RequestBody FindUserProfileReqVO findUserProfileReqVO) {
+        return userService.findUserProfile(findUserProfileReqVO);
     }
 
 

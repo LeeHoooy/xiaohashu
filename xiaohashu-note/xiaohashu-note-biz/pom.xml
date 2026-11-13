@@ -12,6 +12,10 @@
     <name>${project.artifactId}</name>
     <description>笔记服务业务层</description>
     <dependencies>
+        <dependency>
+            <groupId>com.leexiaoha</groupId>
+            <artifactId>xiaohashu-count-api</artifactId>
+        </dependency>
         <!-- Rocket MQ 客户端 -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>
