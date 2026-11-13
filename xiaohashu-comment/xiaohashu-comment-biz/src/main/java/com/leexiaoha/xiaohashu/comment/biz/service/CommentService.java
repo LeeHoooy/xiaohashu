@@ -1,6 +1,9 @@
 package com.leexiaoha.xiaohashu.comment.biz.service;
 
+import com.leexiaoha.framework.common.response.PageResponse;
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.comment.biz.model.vo.FindCommentItemRspVO;
+import com.leexiaoha.xiaohashu.comment.biz.model.vo.FindCommentPageListReqVO;
 import com.leexiaoha.xiaohashu.comment.biz.model.vo.PublishCommentReqVO;
 
 /**
@@ -16,4 +19,12 @@ public interface CommentService {
      * @return
      */
     Response<?> publishComment(PublishCommentReqVO publishCommentReqVO);
+
+    /**
+     * 评论列表分页查询
+     * @param findCommentPageListReqVO
+     * @return
+     */
+    PageResponse<FindCommentItemRspVO> findCommentPageList(FindCommentPageListReqVO findCommentPageListReqVO);
+
 }

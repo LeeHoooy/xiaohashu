@@ -48,4 +48,6 @@ public class CommentBO {
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;
+
+    private Long childCommentTotal;
 }

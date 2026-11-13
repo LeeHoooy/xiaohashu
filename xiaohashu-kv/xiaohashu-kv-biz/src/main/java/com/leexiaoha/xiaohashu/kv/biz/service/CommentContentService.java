@@ -2,6 +2,7 @@ package com.leexiaoha.xiaohashu.kv.biz.service;
 
 import com.leexiaoha.framework.common.response.Response;
 import com.leexiaoha.xiaohashu.kv.dto.req.BatchAddCommentContentReqDTO;
+import com.leexiaoha.xiaohashu.kv.dto.req.BatchFindCommentContentReqDTO;
 
 /**
  * @author: leehoooy
@@ -15,4 +16,12 @@ public interface CommentContentService {
      * @return
      */
     Response<?> batchAddCommentContent(BatchAddCommentContentReqDTO batchAddCommentContentReqDTO);
+
+    /**
+     * 批量查询评论内容
+     * @param batchFindCommentContentReqDTO
+     * @return
+     */
+    Response<?> batchFindCommentContent(BatchFindCommentContentReqDTO batchFindCommentContentReqDTO);
+
 }

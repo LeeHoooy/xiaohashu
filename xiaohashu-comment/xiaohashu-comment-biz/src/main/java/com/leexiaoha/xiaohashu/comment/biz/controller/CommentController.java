@@ -1,7 +1,10 @@
 package com.leexiaoha.xiaohashu.comment.biz.controller;
 
 import com.leexiaoha.framework.biz.operationlog.aspect.ApiOperationLog;
+import com.leexiaoha.framework.common.response.PageResponse;
 import com.leexiaoha.framework.common.response.Response;
+import com.leexiaoha.xiaohashu.comment.biz.model.vo.FindCommentItemRspVO;
+import com.leexiaoha.xiaohashu.comment.biz.model.vo.FindCommentPageListReqVO;
 import com.leexiaoha.xiaohashu.comment.biz.model.vo.PublishCommentReqVO;
 import com.leexiaoha.xiaohashu.comment.biz.service.CommentService;
 import jakarta.annotation.Resource;
@@ -29,6 +32,12 @@ public class CommentController {
     @ApiOperationLog(description = "发布评论")
     public Response<?> publishComment(@Validated @RequestBody PublishCommentReqVO publishCommentReqVO) {
         return commentService.publishComment(publishCommentReqVO);
+    }
+
+    @PostMapping("/list")
+    @ApiOperationLog(description = "评论分页查询")
+    public PageResponse<FindCommentItemRspVO> findCommentPageList(@Validated @RequestBody FindCommentPageListReqVO findCommentPageListReqVO) {
+        return commentService.findCommentPageList(findCommentPageListReqVO);
     }
 
 }
