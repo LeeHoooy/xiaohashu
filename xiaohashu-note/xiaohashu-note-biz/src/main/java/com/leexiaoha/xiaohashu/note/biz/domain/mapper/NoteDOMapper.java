@@ -1,11 +1,15 @@
 package com.leexiaoha.xiaohashu.note.biz.domain.mapper;
 
 import com.leexiaoha.xiaohashu.note.biz.domain.dataobject.NoteDO;
+import com.leexiaoha.xiaohashu.note.biz.model.vo.NoteItemRspVO;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 public interface NoteDOMapper {
+    /** 多查一条判断下一页，同时查询当前用户已落库的点赞状态。 */
+    List<NoteItemRspVO> selectPublicNoteFeed(@Param("cursor") Long cursor, @Param("userId") Long userId);
+
     int deleteByPrimaryKey(Long id);
 
     int insert(NoteDO record);

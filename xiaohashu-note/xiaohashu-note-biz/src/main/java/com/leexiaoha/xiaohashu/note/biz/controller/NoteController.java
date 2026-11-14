@@ -25,6 +25,12 @@ public class NoteController {
     @Resource
     private NoteService noteService;
 
+    @PostMapping("/feed")
+    @ApiOperationLog(description = "首页推荐笔记流")
+    public Response<FindNoteFeedRspVO> findNoteFeed(@Validated @RequestBody FindNoteFeedReqVO reqVO) {
+        return noteService.findNoteFeed(reqVO);
+    }
+
     @PostMapping(value = "/publish")
     @ApiOperationLog(description = "笔记发布")
     public Response<?> publishNote(@Validated @RequestBody PublishNoteReqVO publishNoteReqVO) {

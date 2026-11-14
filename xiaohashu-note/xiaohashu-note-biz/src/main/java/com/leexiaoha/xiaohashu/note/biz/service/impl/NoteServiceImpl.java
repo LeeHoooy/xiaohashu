@@ -97,6 +97,51 @@ public class NoteServiceImpl implements NoteService {
             .expireAfterWrite(1, TimeUnit.HOURS) // 设置缓存条目在写入后 1 小时过期
             .build();
 
+    /** 首页推荐流：只读取正常公开笔记，不写入共享列表缓存。 */
+    @Override
+    public Response<FindNoteFeedRspVO> findNoteFeed(FindNoteFeedReqVO reqVO) {
+        Long userId = LoginUserContextHolder.getUserId();
+        List<NoteItemRspVO> rows = noteDOMapper.selectPublicNoteFeed(reqVO.getCursor(), userId);
+        if (CollUtil.isEmpty(rows)) {
+            return Response.success(FindNoteFeedRspVO.builder()
+                    .notes(Collections.emptyList()).hasMore(false).build());
+        }
+
+        boolean hasMore = rows.size() > 20;
+        List<NoteItemRspVO> notes = rows.stream().limit(20).toList();
+        notes.forEach(note -> note.setLikeTotal("0"));
+
+        List<Long> creatorIds = notes.stream().map(NoteItemRspVO::getCreatorId)
+                .filter(Objects::nonNull).distinct().toList();
+        for (List<Long> batch : Lists.partition(creatorIds, 10)) {
+            try {
+                Map<Long, FindUserByIdRspDTO> users = userRpcService.findByIds(batch).stream()
+                        .collect(Collectors.toMap(FindUserByIdRspDTO::getId, user -> user, (first, second) -> first));
+                for (NoteItemRspVO note : notes) {
+                    FindUserByIdRspDTO user = users.get(note.getCreatorId());
+                    if (user != null) {
+                        note.setAvatar(user.getAvatar());
+                        note.setNickname(user.getNickName());
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("推荐流作者资料查询失败, creatorIds: {}", batch, e);
+            }
+        }
+
+        try {
+            setVOListLikeTotal(notes, countRpcService.findByNoteIds(
+                    notes.stream().map(NoteItemRspVO::getNoteId).toList()));
+        } catch (Exception e) {
+            log.warn("推荐流点赞计数查询失败", e);
+        }
+
+        return Response.success(FindNoteFeedRspVO.builder()
+                .notes(notes).hasMore(hasMore)
+                .nextCursor(hasMore ? notes.get(notes.size() - 1).getNoteId() : null)
+                .build());
+    }
+
     /**
      * 发布笔记
      *

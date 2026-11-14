@@ -9,6 +9,9 @@ import com.leexiaoha.xiaohashu.note.biz.model.vo.*;
  * @description: 笔记业务
  **/
 public interface NoteService {
+    /** 首页推荐流：正常公开笔记，按 ID 倒序，每页 20 条。 */
+    Response<FindNoteFeedRspVO> findNoteFeed(FindNoteFeedReqVO reqVO);
+
     /**
      * 笔记发布
      * @param publishNoteReqVO

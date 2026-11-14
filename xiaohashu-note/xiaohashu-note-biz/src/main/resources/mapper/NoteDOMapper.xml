@@ -229,4 +229,26 @@
     limit 20
   </select>
 
+  <resultMap id="NoteFeedResultMap" type="com.leexiaoha.xiaohashu.note.biz.model.vo.NoteItemRspVO">
+    <id column="note_id" property="noteId" />
+    <result column="creator_id" property="creatorId" />
+    <result column="type" property="type" />
+    <result column="title" property="title" />
+    <result column="cover" property="cover" />
+    <result column="video_uri" property="videoUri" />
+    <result column="is_liked" property="isLiked" />
+  </resultMap>
+  <select id="selectPublicNoteFeed" resultMap="NoteFeedResultMap">
+    select n.id as note_id, n.creator_id, n.type, n.title,
+           substring_index(n.img_uris, ',', 1) as cover, n.video_uri,
+           exists(select 1 from t_note_like l
+                  where l.user_id = #{userId} and l.note_id = n.id and l.status = 1) as is_liked
+    from t_note n
+    where n.visible = 0 and n.status = 1
+    <if test="cursor != null">
+      <![CDATA[ and n.id < #{cursor} ]]>
+    </if>
+    order by n.id desc
+    limit 21
+  </select>
 </mapper>
