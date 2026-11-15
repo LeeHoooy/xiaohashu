@@ -39,10 +39,10 @@ build/
 .DS_Store
 
 ### Application 配置：全部忽略 ###
-application*.yml
-application*.yaml
-application*.properties
-bootstrap*.yml
+application-dev.*
+application-prod.*
+bootstrap-dev.*
+bootstrap-prod.*
 
 ### 允许提交脱敏的配置示例 ###
 !application*.example.yml
@@ -68,3 +68,6 @@ generatorConfig.xml
 .env
 .env.*
 !.env.example
+
+### 部署相关 ###
+deploy/

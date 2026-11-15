@@ -175,6 +175,16 @@ public class UserServiceImpl implements UserService {
             // 更新用户信息
             userDO.setUpdateTime(LocalDateTime.now());
             userDOMapper.updateByPrimaryKeySelective(userDO);
+            // 使用数据库内部用户 ID，使该用户的缓存失效。
+
+            // 清除当前服务实例的本地缓存。
+            LOCAL_CACHE.invalidate(userDO.getId());
+            // 清除 Redis 中的基础资料和主页资料缓存。
+            redisTemplate.delete(List.of(
+                    RedisKeyConstants.buildUserInfoKey(userDO.getId()),
+                    RedisKeyConstants.buildUserProfileKey(userDO.getId())
+            ));
+            log.info("用户资料更新，缓存已失效，userId={}", userDO.getId());
         }
 
         return Response.success();
