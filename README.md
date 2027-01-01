@@ -89,3 +89,14 @@ xiaohashu/
 - [ ] 优化搜索体验，支持搜索历史与关键词建议。
 - [ ] 完善消息重试与数据对齐，提升异步处理的可靠性。
 - [ ] 补充部署说明、业务测试与性能压测。
+
+## 本地配置
+
+已有本地配置时请保留原文件。首次部署时，在各服务的 resources 或 resources/config 目录中复制对应环境的模板，去掉文件名中的 `.example`，按实际环境填写地址、库名、端口和凭据。默认启用 dev。请勿直接把真实值写入模板或公共配置。
+
+- `bootstrap-dev.example.yml` → `bootstrap-dev.yml`，填写 Nacos 配置。生产环境使用 prod 对应文件。
+- `application-dev.example.yml` → `application-dev.yml`，按服务配置中间件。生产环境使用 prod 对应文件。网关跨域来源应填写实际前端来源，XXL-JOB 令牌须与调度中心一致。
+- 分布式 ID 服务将 `leaf.example.properties` 复制为 `leaf.properties`，配置 MySQL 和 ZooKeeper。该文件不随 Spring profile 自动切换。
+- 仅在使用 MyBatis Generator 时复制 `generatorConfig.example.xml` 为 `generatorConfig.xml`，确认数据库、表和输出目录后再运行。
+
+真实配置由 Git 忽略，仍可能随 resources 打入 JAR。请勿公开含真实配置的构建产物。

@@ -1,0 +1,23 @@
+xiaohashu:
+  datasource:
+    database: "xiaohashu"
+    host: "127.0.0.1"
+    password: ""
+    port: 3306
+    username: ""
+  druid:
+    password: ""
+    username: ""
+  redis:
+    database: 0
+    host: "127.0.0.1"
+    password: ""
+    port: 6379
+  rocketmq:
+    name-server: "127.0.0.1:9876"
+  xxl-job:
+    admin-addresses: "http://127.0.0.1:8080/xxl-job-admin"
+    port: 9999
+xxl:
+  job:
+    accessToken: "REPLACE_WITH_ADMIN_TOKEN"

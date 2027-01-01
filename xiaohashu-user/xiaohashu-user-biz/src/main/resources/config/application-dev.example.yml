@@ -1,0 +1,15 @@
+xiaohashu:
+  datasource:
+    database: "xiaohashu"
+    host: "127.0.0.1"
+    password: ""
+    port: 3306
+    username: ""
+  druid:
+    password: ""
+    username: ""
+  redis:
+    database: 0
+    host: "127.0.0.1"
+    password: ""
+    port: 6379

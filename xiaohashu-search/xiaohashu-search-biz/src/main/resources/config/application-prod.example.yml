@@ -1,0 +1,18 @@
+xiaohashu:
+  canal:
+    address: "127.0.0.1:11111"
+    destination: "example"
+    password: ""
+    username: ""
+  datasource:
+    database: "xiaohashu"
+    host: "127.0.0.1"
+    password: ""
+    port: 3306
+    username: ""
+  druid:
+    password: ""
+    username: ""
+  elasticsearch:
+    address: "127.0.0.1:9200"
+    hotUpdateExtDict: "./ext.dic"

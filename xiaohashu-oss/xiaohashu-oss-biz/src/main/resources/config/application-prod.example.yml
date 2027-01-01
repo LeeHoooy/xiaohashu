@@ -1,0 +1,15 @@
+xiaohashu:
+  storage:
+    aliyun-oss:
+      accessKey: ""
+      endpoint: ""
+      secretKey: ""
+    minio:
+      accessKey: ""
+      endpoint: "http://127.0.0.1:9000"
+      secretKey: ""
+    qiniuyun-oss:
+      accessKey: ""
+      endpoint: ""
+      secretKey: ""
+    type: "minio"

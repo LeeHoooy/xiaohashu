@@ -71,3 +71,13 @@ generatorConfig.xml
 
 ### 部署相关 ###
 deploy/
+# Local Leaf configuration
+leaf.properties
+!leaf.example.properties
+
+# Local Spring profiles and safe examples
+application-local.*
+bootstrap-local.*
+!application*.example.yml
+!bootstrap*.example.yml
+!generatorConfig.example.xml

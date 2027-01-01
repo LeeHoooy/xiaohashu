@@ -1,0 +1,5 @@
+xiaohashu:
+  cassandra:
+    contact-points: "127.0.0.1"
+    keyspace-name: "xiaohashu"
+    port: 9042
